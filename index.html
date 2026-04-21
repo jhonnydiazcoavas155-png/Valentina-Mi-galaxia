@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Para Valentina 💖</title>
+
+<style>
+body{margin:0;overflow:hidden;background:black;font-family:Arial;color:white;text-align:center;}
+
+#inicio{
+position:absolute;width:100%;height:100%;
+display:flex;flex-direction:column;
+align-items:center;justify-content:center;
+z-index:10;
+}
+
+h1{font-size:2.5em;text-shadow:0 0 20px pink;}
+
+button{
+padding:12px 25px;
+font-size:18px;
+border:none;border-radius:10px;
+margin:10px;cursor:pointer;
+}
+
+.si{background:#00ffcc;}
+.no{background:red;position:absolute;}
+
+canvas{display:block;}
+</style>
+</head>
+
+<body>
+
+<div id="inicio">
+<h1>Valentina 💖<br>¿Quieres ser mi novia?</h1>
+<button class="si" onclick="aceptar()">SÍ 💖</button>
+<button class="no" id="no">NO 😢</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+
+/* BOTON NO */
+const no=document.getElementById("no");
+function mover(){
+let x=Math.random()*(window.innerWidth-100);
+let y=Math.random()*(window.innerHeight-50);
+no.style.left=x+"px";
+no.style.top=y+"px";
+}
+no.addEventListener("mouseover",mover);
+no.addEventListener("touchstart",mover);
+
+/* CLICK SI */
+function aceptar(){
+document.getElementById("inicio").style.display="none";
+initGalaxy();
+}
+
+/* GALAXIA */
+function initGalaxy(){
+
+const scene=new THREE.Scene();
+
+const camera=new THREE.PerspectiveCamera(
+75,window.innerWidth/window.innerHeight,0.1,1000
+);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+camera.position.z=60;
+
+/* CENTRO NEON 🔥 */
+const geo=new THREE.SphereGeometry(6,32,32);
+const mat=new THREE.MeshBasicMaterial({
+color:0x00ffff,transparent:true,opacity:0.9
+});
+const core=new THREE.Mesh(geo,mat);
+scene.add(core);
+
+/* FRASES */
+const frases=[
+"Te amo ❤️","Eres todo 💖","Mi mundo 🌎","Mi paz 🌙",
+"Siempre tú ✨","Mi estrella ⭐","Contigo 💞","Alegría 😊",
+"Mi universo 🌌","Mi cielo ☁️","Mi razón 💘","Mi luz 🔥"
+];
+
+/* TEXTO */
+function crear(text){
+let c=document.createElement("canvas");
+let ctx=c.getContext("2d");
+
+c.width=512;c.height=256;
+
+ctx.fillStyle="white";
+ctx.font="40px Arial";
+ctx.textAlign="center";
+ctx.fillText(text,256,130);
+
+let tex=new THREE.CanvasTexture(c);
+let mat=new THREE.SpriteMaterial({map:tex});
+let sp=new THREE.Sprite(mat);
+
+sp.scale.set(20,10,1);
+return sp;
+}
+
+/* GENERAR */
+for(let i=0;i<250;i++){
+let s=crear(frases[Math.floor(Math.random()*frases.length)]);
+s.position.x=(Math.random()-0.5)*300;
+s.position.y=(Math.random()-0.5)*300;
+s.position.z=(Math.random()-0.5)*300;
+scene.add(s);
+}
+
+/* CONTROLES */
+let mx=0,my=0;
+
+document.addEventListener("mousemove",e=>{
+mx=(e.clientX-window.innerWidth/2)/200;
+my=(e.clientY-window.innerHeight/2)/200;
+});
+
+document.addEventListener("touchmove",e=>{
+mx=(e.touches[0].clientX-window.innerWidth/2)/200;
+my=(e.touches[0].clientY-window.innerHeight/2)/200;
+});
+
+document.addEventListener("wheel",e=>{
+camera.position.z+=e.deltaY*0.05;
+});
+
+/* ANIMACION */
+function animate(){
+requestAnimationFrame(animate);
+
+camera.position.x+=(mx-camera.position.x)*0.05;
+camera.position.y+=(-my-camera.position.y)*0.05;
+
+/* NEON PULSANDO */
+core.scale.x=1+Math.sin(Date.now()*0.005)*0.2;
+core.scale.y=core.scale.x;
+core.scale.z=core.scale.x;
+
+/* TUNEL */
+scene.rotation.y+=0.003;
+camera.position.z-=0.03;
+
+renderer.render(scene,camera);
+}
+
+animate();
+
+/* RESPONSIVE */
+window.addEventListener("resize",()=>{
+camera.aspect=window.innerWidth/window.innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+}
+
+</script>
+
+</body>
+  </html>
